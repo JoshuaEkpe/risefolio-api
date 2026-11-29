@@ -19,3 +19,19 @@ class CategoryListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, generic
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
+
+class TransactionListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, generics.GenericAPIView):
+    def get_queryset(self):
+        return Transaction.objects.filter(user=self.request.user)
+    serializer_class = TransactionSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return self.list(request)
+
+    def post(self, request):
+        return self.create(request)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
