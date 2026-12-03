@@ -21,6 +21,7 @@ class CategoryListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, generic
         serializer.save(user=self.request.user)
 
 
+
 class TransactionListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, generics.GenericAPIView):
     def get_queryset(self):
         return Transaction.objects.filter(user=self.request.user)
@@ -40,6 +41,24 @@ class TransactionRetriveUpdateDestroy(mixins.RetrieveModelMixin, mixins.UpdateMo
     def get_queryset(self):
         return Transaction.objects.filter(user=self.request.user)
     serializer_class = TransactionSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, pk):
+        return self.retrieve(request, pk=pk)
+
+    def put(self, request, pk):
+        return self.update(request, pk=pk)
+
+    def delete(self, request, pk):
+        return self.destroy(request, pk=pk)
+
+    def patch(self, request, pk):
+        return self.partial_update(request, pk=pk)
+
+class CategoryRetriveUpdateDestroy(mixins.RetrieveModelMixin, mixins.UpdateModelMixin, mixins.DestroyModelMixin, generics.GenericAPIView):
+    def get_queryset(self):
+        return Category.objects.filter(user=self.request.user)
+    serializer_class = CategorySerializer
     permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
