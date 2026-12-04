@@ -1,7 +1,8 @@
 from rest_framework import serializers
 from .models import Category, Transaction
+from django.contrib.auth import get_user_model
 
-
+User = get_user_model()
 
 class CategorySerializer(serializers.ModelSerializer):
     class  Meta:
@@ -19,3 +20,13 @@ class TransactionSerializer(serializers.ModelSerializer):
         if value.user != user:
             raise serializers.ValidationError("You don't have access to this category.")
         return value
+
+class RegisterSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password']
+        extra_kwargs = {"password": {"write_only": True}}
+
+    def create(self, validated_data):
+        return User.objects.create_user(**validated_data)
+    

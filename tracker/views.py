@@ -1,8 +1,14 @@
 from django.shortcuts import render
-from .serializers import CategorySerializer, TransactionSerializer
+from .serializers import CategorySerializer, TransactionSerializer, RegisterSerializer
 from rest_framework import mixins, generics
 from .models import Category, Transaction
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework import serializers
+from django.db.models import ProtectedError
+from django.contrib.auth import get_user_model
+
+
+User = get_user_model()
 
 
 class CategoryListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, generics.GenericAPIView):
@@ -72,3 +78,16 @@ class CategoryRetriveUpdateDestroy(mixins.RetrieveModelMixin, mixins.UpdateModel
 
     def patch(self, request, pk):
         return self.partial_update(request, pk=pk)
+
+    def perform_destroy(self, instance):
+        try:
+            instance.delete()
+
+        except ProtectedError:
+            raise serializers.ValidationError("Cannot delete category because it is associated with existing transactions.")
+
+
+class RegisterView(generics.CreateAPIView):
+    queryset = User.objects.all()
+    serializer_class = RegisterSerializer
+    permission_classes = [AllowAny]
