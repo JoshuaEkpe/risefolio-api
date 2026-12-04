@@ -13,7 +13,7 @@ class CategorySerializer(serializers.ModelSerializer):
 class TransactionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Transaction
-        fields = ['id', 'category', 'type', 'amount', 'date', 'description']
+        fields = ['id', 'category', 'type', 'amount', 'date', 'note']
     
     def validate_category(self, value):
         user = self.context['request'].user

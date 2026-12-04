@@ -6,7 +6,7 @@ class CategoryAdmin(admin.ModelAdmin):
     list_filter = ('user',)
 
 class TransactionAdmin(admin.ModelAdmin):
-    list_display = ('description', 'date', 'amount', 'category', 'user')
+    list_display = ('note', 'date', 'amount', 'category', 'user')
     list_filter = ('user',)
 
 admin.site.register(Category, CategoryAdmin)

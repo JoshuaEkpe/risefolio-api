@@ -30,7 +30,13 @@ class CategoryListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, generic
 
 class TransactionListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, generics.GenericAPIView):
     def get_queryset(self):
-        return Transaction.objects.filter(user=self.request.user)
+        queryset = Transaction.objects.filter(user=self.request.user)
+        type_param = self.request.query_params.get('type')
+        if type_param is not None:
+            if type_param not in ("INCOME", "EXPENSE"):
+                raise serializers.ValidationError("type must be INCOME or EXPENSE.")
+            queryset = queryset.filter(type=type_param)
+        return queryset.order_by("-date", "-id")
     serializer_class = TransactionSerializer
     permission_classes = [IsAuthenticated]
 
@@ -42,6 +48,7 @@ class TransactionListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, gene
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)
+
 
 class TransactionRetriveUpdateDestroy(mixins.RetrieveModelMixin, mixins.UpdateModelMixin, mixins.DestroyModelMixin, generics.GenericAPIView):
     def get_queryset(self):
