@@ -93,3 +93,10 @@ class TransactionTests(APITestCase):
         self.assertEqual(response.data["total_income"], "10000.00")
         self.assertEqual(response.data["total_expenses"], "3000.00")
         self.assertEqual(response.data["balance"], "7000.00")
+
+    def test_register_rejects_weak_password(self):
+        self.client.force_authenticate(user=None)
+        data = {"username": "weakling", "password": "1"}
+        response = self.client.post("/api/auth/register/", data, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(User.objects.filter(username="weakling").count(), 0)
