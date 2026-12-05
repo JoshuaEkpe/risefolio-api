@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import serializers
 from django.db.models import ProtectedError
 from django.contrib.auth import get_user_model
+import datetime
 
 
 User = get_user_model()
@@ -42,6 +43,22 @@ class TransactionListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, gene
             if not category_param.isdigit():
                 raise serializers.ValidationError("Category must be a number.")
             queryset = queryset.filter(category_id=category_param)
+        date_from = self.request.query_params.get('date_from')
+        if date_from is not None:
+            try:
+                datetime.date.fromisoformat(date_from)
+            except ValueError:
+                raise serializers.ValidationError("date_from must be in YYYY-MM-DD.")
+            
+            queryset = queryset.filter(date__gte=date_from)
+        date_to = self.request.query_params.get('date_to')
+        if date_to is not None:
+            try:
+                datetime.date.fromisoformat(date_to)
+            except ValueError:
+                raise serializers.ValidationError("date_to must be in YYYY-MM-DD.")
+            
+            queryset = queryset.filter(date__lte=date_to)
         return queryset.order_by("-date", "-id")
     serializer_class = TransactionSerializer
     permission_classes = [IsAuthenticated]
