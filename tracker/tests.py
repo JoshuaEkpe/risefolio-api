@@ -41,3 +41,55 @@ class TransactionTests(APITestCase):
         response = self.client.get("/api/transactions/")
         self.assertEqual(response.data["count"], 0)
 
+    def test_anonymous_is_rejected(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.get("/api/transactions/")
+        self.assertEqual(response.status_code, 401)
+
+
+    def test_filter_by_type(self):
+        category = Category.objects.create(name="bag", user=self.user)
+        Transaction.objects.create(
+            user=self.user,
+            category=category,
+            type="INCOME",
+            amount="2000.00",
+            date="2026-12-05",
+            note="Sold a bag",
+        )
+        Transaction.objects.create(
+            user=self.user,
+            category=category,
+            type="EXPENSE",
+            amount="500.00",
+            date="2026-12-05",
+            note="Dinner"
+        )
+
+        response = self.client.get("/api/transactions/?type=INCOME")
+        self.assertEqual(response.data["count"], 1)
+        self.assertEqual(response.data["results"][0]["type"], "INCOME")
+
+    def test_summary_balance(self):
+        category = Category.objects.create(name="shoe", user=self.user)
+        Transaction.objects.create(
+            user=self.user,
+            category=category,
+            type="INCOME",
+            amount="10000.00",
+            date="2026-12-05",
+            note="Sold a shoe",
+        )
+
+        Transaction.objects.create(
+            user=self.user,
+            category=category,
+            type="EXPENSE",
+            amount="3000.00",
+            date="2026-12-05",
+            note="Bought a bag",
+        )
+        response = self.client.get("/api/summary/")
+        self.assertEqual(response.data["total_income"], "10000.00")
+        self.assertEqual(response.data["total_expenses"], "3000.00")
+        self.assertEqual(response.data["balance"], "7000.00")
