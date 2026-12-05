@@ -36,6 +36,12 @@ class TransactionListCreate(mixins.ListModelMixin, mixins.CreateModelMixin, gene
             if type_param not in ("INCOME", "EXPENSE"):
                 raise serializers.ValidationError("type must be INCOME or EXPENSE.")
             queryset = queryset.filter(type=type_param)
+
+        category_param = self.request.query_params.get('category')
+        if category_param is not None:
+            if not category_param.isdigit():
+                raise serializers.ValidationError("Category must be a number.")
+            queryset = queryset.filter(category_id=category_param)
         return queryset.order_by("-date", "-id")
     serializer_class = TransactionSerializer
     permission_classes = [IsAuthenticated]
