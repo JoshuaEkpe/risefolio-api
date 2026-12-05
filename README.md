@@ -23,16 +23,16 @@ All endpoints except register and login need the header `Authorization: Bearer <
 
 | Method | URL | What it does |
 |--------|-----|--------------|
-| POST | /api/auth/register/ | Create a new user |
-| POST | /api/auth/login/ | Get access and refresh tokens |
-| POST | /api/auth/refresh/ | Get a new access token |
-| GET | /api/categories/ | List your categories |
-| POST | /api/categories/ | Create a category |
-| GET, PUT, PATCH, DELETE | /api/categories/<id>/ | View, update or delete one category |
-| GET | /api/transactions/ | List your transactions (paginated) |
-| POST | /api/transactions/ | Create a transaction |
-| GET, PUT, PATCH, DELETE | /api/transactions/<id>/ | View, update or delete one transaction |
-| GET | /api/summary/ | Total income, total expenses, balance and spending by category |
+| POST | `/api/auth/register/` | Create a new user |
+| POST | `/api/auth/login/` | Get access and refresh tokens |
+| POST | `/api/auth/refresh/` | Get a new access token |
+| GET | `/api/categories/` | List your categories |
+| POST | `/api/categories/` | Create a category |
+| GET, PUT, PATCH, DELETE | `/api/categories/<id>/` | View, update or delete one category |
+| GET | `/api/transactions/` | List your transactions (paginated) |
+| POST | `/api/transactions/` | Create a transaction |
+| GET, PUT, PATCH, DELETE | `/api/transactions/<id>/` | View, update or delete one transaction |
+| GET | `/api/summary/` | Total income, total expenses, balance and spending by category |
 
 Transaction filters: `?type=INCOME`, `?category=<id>`, `?date_from=YYYY-MM-DD`, `?date_to=YYYY-MM-DD`. They can be combined.
 
