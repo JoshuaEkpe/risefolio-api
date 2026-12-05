@@ -136,8 +136,23 @@ class SummaryView(APIView):
         total_income  = transactions.filter(type='INCOME').aggregate(total=Sum("amount"))['total'] or Decimal("0")
         total_expenses = transactions.filter(type='EXPENSE').aggregate(total=Sum("amount"))['total'] or Decimal("0")
         balance = total_income - total_expenses
+        by_category = (
+            transactions.filter(type='EXPENSE')
+            .values("category__name")
+            .annotate(total=Sum("amount"))
+            .order_by("-total")
+        )
+
+        result = []
+        for item in by_category:
+            result.append({
+                "category": item["category__name"],
+                "total": str(item["total"]),
+            })
         return Response({
             "total_income": str(total_income),
             "total_expenses": str(total_expenses),
-            "balance": str(balance)
+            "balance": str(balance),
+            "by_category": result,
         })
+    
