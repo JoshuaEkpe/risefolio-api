@@ -7,6 +7,10 @@ from rest_framework import serializers
 from django.db.models import ProtectedError
 from django.contrib.auth import get_user_model
 import datetime
+from django.db.models import Sum
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from decimal import Decimal
 
 
 User = get_user_model()
@@ -121,3 +125,19 @@ class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [AllowAny]
+
+
+
+class SummaryView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        transactions = Transaction.objects.filter(user=request.user)
+        total_income  = transactions.filter(type='INCOME').aggregate(total=Sum("amount"))['total'] or Decimal("0")
+        total_expenses = transactions.filter(type='EXPENSE').aggregate(total=Sum("amount"))['total'] or Decimal("0")
+        balance = total_income - total_expenses
+        return Response({
+            "total_income": str(total_income),
+            "total_expenses": str(total_expenses),
+            "balance": str(balance)
+        })
